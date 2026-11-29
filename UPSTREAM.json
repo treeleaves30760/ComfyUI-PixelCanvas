@@ -1,0 +1,57 @@
+{
+  "adapted_source_docs": {},
+  "canonical_files": {
+    "LICENSE": {
+      "sha256": "3631a77cf734d42eaac93a54e81ec29978a0664d588260fe1acce933efafcc86",
+      "source_path": "integrations/comfyui_pixelcanvas/LICENSE"
+    },
+    "__init__.py": {
+      "sha256": "971e865de2d7a526be6a215a68e5d30540c87ebecea3839ac3d56af26cff48ac",
+      "source_path": "integrations/comfyui_pixelcanvas/__init__.py"
+    },
+    "api_prompts/trace_edit_api.json": {
+      "sha256": "a1016c275200c19ef971dfe41c387cdc2f80f483a684838549ed6ff1c2adf346",
+      "source_path": "integrations/comfyui_pixelcanvas/api_prompts/trace_edit_api.json"
+    },
+    "bridge.py": {
+      "sha256": "60c78f2e4b636011aa6ef91fda05753a41a9cc4a3f4c9a4db6cb099b5820c22a",
+      "source_path": "integrations/comfyui_pixelcanvas/bridge.py"
+    },
+    "example_workflows/Re-ink the mug glaze.json": {
+      "sha256": "e3d4cd297e1c349666a938740f374cc3d3aeb75d5d9fa202d26cba06fcb81cb5",
+      "source_path": "integrations/comfyui_pixelcanvas/example_workflows/Re-ink the mug glaze.json"
+    },
+    "example_workflows/Recolor a photo region.json": {
+      "sha256": "6114cb8b40383e6f84042cca5ca5f3ca5a4909283edb0115332aa4aca4374956",
+      "source_path": "integrations/comfyui_pixelcanvas/example_workflows/Recolor a photo region.json"
+    },
+    "example_workflows/Split one stroke.json": {
+      "sha256": "db401c2505d4df865086b5dd11eb7631c3ff17188def9c8590b4f9b062bbf29c",
+      "source_path": "integrations/comfyui_pixelcanvas/example_workflows/Split one stroke.json"
+    },
+    "example_workflows/Trace and edit strokes.json": {
+      "sha256": "469ea1ef9822c656246b2615b35d42b8289d86ffc03e85ce6e752f9ce2684112",
+      "source_path": "integrations/comfyui_pixelcanvas/example_workflows/Trace and edit strokes.json"
+    },
+    "nodes.py": {
+      "sha256": "27e3466e9bba8942c0d60846978c96665e9512e23afe611eb4aead52a336b0db",
+      "source_path": "integrations/comfyui_pixelcanvas/nodes.py"
+    },
+    "photo_node.py": {
+      "sha256": "efdb5b4106ac576007706137cd79e502fd2b7d3be613a0d374bd06e407a6d00c",
+      "source_path": "integrations/comfyui_pixelcanvas/photo_node.py"
+    }
+  },
+  "format": 1,
+  "scope": "Listed canonical files are byte-identical to the committed source blobs. This repository is not an exact subtree mirror.",
+  "source_commit": "8a5ed410d86a32cab3b02eafb1645888f962bea0",
+  "source_repository": "https://github.com/treeleaves30760/pixelcanvas",
+  "source_subdirectory": "integrations/comfyui_pixelcanvas",
+  "standalone_files": {
+    ".github/workflows/tests.yml": "Standalone repository CI.",
+    ".gitignore": "Standalone packaging, dependency or repository metadata.",
+    "README.md": "Standalone installation, usage and verification guide.",
+    "requirements.txt": "Standalone packaging, dependency or repository metadata.",
+    "tests/test_nodes.py": "Standalone test or test-environment configuration; no runtime parity claim."
+  }
+}

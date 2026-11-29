@@ -1,0 +1,22 @@
+name: CPU node tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Require an immutable core revision
+        run: grep -Eq '^pixelcanvas @ git\+https://github\.com/treeleaves30760/pixelcanvas\.git@[0-9a-f]{40}$' requirements.txt
+      - name: Install CPU host libraries and the pinned engine
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          python -m pip install -r requirements.txt pytest
+      - name: Run real tracing, editing and rendering without a model
+        run: python -m pytest -q --confcutdir=tests tests
