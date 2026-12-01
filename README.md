@@ -58,7 +58,7 @@ To locate a line in your own drawing, give **PixelCanvasPick** one document, `x`
 
 1. Drop **[Trace and edit strokes.json](example_workflows/Trace%20and%20edit%20strokes.json)** into the editor. Replace `example.png` in **Load Image** with your own photo or drawing and queue the graph. It traces edges, colors the strokes teal, and previews them on warm paper.
 2. Connect `Trace.documents` to **Inspect Strokes** and `Inspect.summary` to **Preview as Text**. Choose an ID and note its anchor (in source pixels). In Edit choose `selection=ids`, enter the ID in `path_ids`, then set `operation=style` with a new `color` or `width_scale`. For a bend, use `operation=bend` and set `move_x` / `move_y` in **source pixels**; the endpoints stay fixed.
-3. Connect `Inspect.json` to **Preview as Text** and copy the document into **Import Strokes** in a fresh graph. Connect Import to Render. This is the same format as the [portable-strokes CLI](https://github.com/treeleaves30760/pixelcanvas/blob/39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82/skills/pixelcanvas/portable-strokes.md): `pixelcanvas strokes render drawing.json --out proof.png` renders a single exported drawing.
+3. Connect `Inspect.json` to **Preview as Text** and copy the document into **Import Strokes** in a fresh graph. Connect Import to Render. This is the same format as the [portable-strokes CLI](https://github.com/treeleaves30760/pixelcanvas/blob/e7123f7d8760fe0ad78d7b0071f413210173c40e/skills/pixelcanvas/portable-strokes.md): `pixelcanvas strokes render drawing.json --out proof.png` renders a single exported drawing.
 
 ### Other workflows
 
