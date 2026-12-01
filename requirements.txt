@@ -1,2 +1,2 @@
 # Install in the Python environment that runs ComfyUI; torch comes from the host.
-pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@8a5ed410d86a32cab3b02eafb1645888f962bea0
+pixelcanvas @ git+https://github.com/treeleaves30760/pixelcanvas.git@39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82

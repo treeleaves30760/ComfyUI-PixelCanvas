@@ -221,14 +221,10 @@ def test_glaze_gui_graph_uses_photo_mask_to_edit_whole_lines():
         out, inp = nodes[src]['outputs'][slot], nodes[dst]['inputs'][inlet]
         assert link in out['links'] and inp['link'] == link and inp['type'] == out['type'] == port_type
     # Drive the actual nodes from the GUI's saved links and positional widget values.
-    # Self-contained fixture: a warm patch, three stripes and an isolated outside line.
-    rgb = np.full((128, 192, 3), 255, np.uint8)
-    rgb[5:122, 10:175] = [208, 115, 63]
-    rgb[25:31, 22:144] = [8, 8, 8]
-    rgb[55:61, 30:152] = [45, 25, 12]
-    rgb[89:97, 30:152] = 0
-    rgb[10:115, 180:184] = [10, 10, 10]
-    values = {1: (torch.from_numpy(rgb)[None],)}
+    # The shipped sample input, drawn by PixelCanvas itself (example_inputs/make_mug.sh).
+    from PIL import Image
+    mug = Image.open(ROOT / 'example_inputs/mug.png').convert('RGB')
+    values = {1: (torch.from_numpy(np.array(mug))[None],)}
     wires = {link: (src, slot) for link, src, slot, *_ in graph['links']}
     for i in (2, 3, 4, 5):
         node = nodes[i]
@@ -410,3 +406,36 @@ def test_example_editor_workflow_matches_api_graph_and_node_schema():
         assert link in out["links"] and inp["link"] == link and out["type"] == port_type
         assert inp["type"] in (port_type, "*")
         assert prompt[str(dst)]["inputs"][inp["name"]] == [str(src), slot]
+
+
+def test_recolor_preserves_non_byte_source_samples_and_exact_mask():
+    rgb = np.full((23, 79, 3), (32, 130, 136), np.uint8)
+    rgb[4:20, 3:19] = rgb[4:20, 51:75] = (211, 87, 32)
+    # All samples lie between byte levels. A whole-frame byte round-trip
+    # would silently change the entire background even on an identity edit.
+    source = (torch.from_numpy(rgb).float() + 0.24) / 255
+    snapshot = source.clone()
+    for target in ("#79459a", "#d35720"):  # second target = sampled seed; exact no-op
+        image, mask = NODES["PixelCanvasRecolorRegion"]().recolor(source[None], 150, 500, target, 16, True)
+        assert image.shape == (1, *rgb.shape) and mask.shape == (1, *rgb.shape[:2])
+        image, mask = image[0], mask[0]
+        expected, selected = recolor_seed(rgb, (150, 500), target, 16)
+        assert image.dtype == mask.dtype == torch.float32
+        np.testing.assert_array_equal(mask.numpy(), selected)
+        np.testing.assert_array_equal(torch.round(image * 255).numpy(), expected)
+        unchanged = torch.from_numpy(expected == rgb)
+        assert torch.equal(image[unchanged], source[unchanged])
+        assert torch.equal(source, snapshot)
+
+
+def test_recolor_api_prompt_matches_node_schema():
+    prompt = json.loads((ROOT / "api_prompts/recolor_region_api.json").read_text())["prompt"]
+    assert prompt["1"] == {"class_type": "LoadImage", "inputs": {"image": "mug.png"}}
+    node = prompt["2"]
+    cls = NODES[node["class_type"]]
+    assert set(node["inputs"]) == set(cls.INPUT_TYPES()["required"])
+    args = {k: v for k, v in node["inputs"].items() if k != "image"}
+    from PIL import Image
+    mug = torch.from_numpy(np.array(Image.open(ROOT / "example_inputs/mug.png").convert("RGB")))[None]
+    image, mask = getattr(cls(), cls.FUNCTION)(image=mug, **args)
+    assert 0 < mask.mean() < .5

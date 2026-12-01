@@ -2,24 +2,26 @@
 
 Trace an image into editable pen strokes. Pick a stroke by ID, split it, then restyle or bend just one piece. Render the result as an `IMAGE` and paint-coverage `MASK`, or export the drawing as JSON and keep editing without the original image. To change the photograph rather than its linework, use **Recolor Photo Region**.
 
+This repository is the home of the PixelCanvas ComfyUI nodes. The drawing engine is the [PixelCanvas core](https://github.com/treeleaves30760/pixelcanvas) (also the Claude Code / Codex / agy plugin); the CodefyUI nodes live in [codefyui-pixelcanvas](https://github.com/treeleaves30760/codefyui-pixelcanvas).
+
 ## Install
 
-You need a working ComfyUI installation (including its PyTorch), Git, and the Python **that runs ComfyUI**. Stop the server. If `custom_nodes/comfyui_pixelcanvas` was previously installed by PixelCanvas's copy installer, **move it outside every `custom_nodes` directory first**. Do the same for any earlier copy of this pack. The node IDs are shared; renaming an old folder inside `custom_nodes` does not disable it.
+You need a working ComfyUI installation (including its PyTorch), Git, and the Python **that runs ComfyUI**. Stop the server. If `custom_nodes/comfyui_pixelcanvas` was installed by the old `pixelcanvas install-comfyui` command (removed from the core), **move it outside every `custom_nodes` directory first**. Do the same for any earlier copy of this pack. The node IDs are shared; renaming an old folder inside `custom_nodes` does not disable it.
 
 **macOS / Linux** — set these paths to your installation:
 
 ```sh
 COMFY=/absolute/path/to/ComfyUI
 PY="$COMFY/.venv/bin/python"
-"$PY" -m pip install -r https://raw.githubusercontent.com/treeleaves30760/ComfyUI-PixelCanvas/v0.1.0/requirements.txt
-git clone --branch v0.1.0 --depth 1 https://github.com/treeleaves30760/ComfyUI-PixelCanvas.git "$COMFY/custom_nodes/ComfyUI-PixelCanvas"
+"$PY" -m pip install -r https://raw.githubusercontent.com/treeleaves30760/ComfyUI-PixelCanvas/main/requirements.txt
+git clone --depth 1 https://github.com/treeleaves30760/ComfyUI-PixelCanvas.git "$COMFY/custom_nodes/ComfyUI-PixelCanvas"
 ```
 
 **Windows portable** — from the `ComfyUI_windows_portable` directory in PowerShell:
 
 ```powershell
-.\python_embeded\python.exe -m pip install -r https://raw.githubusercontent.com/treeleaves30760/ComfyUI-PixelCanvas/v0.1.0/requirements.txt
-git clone --branch v0.1.0 --depth 1 https://github.com/treeleaves30760/ComfyUI-PixelCanvas.git .\ComfyUI\custom_nodes\ComfyUI-PixelCanvas
+.\python_embeded\python.exe -m pip install -r https://raw.githubusercontent.com/treeleaves30760/ComfyUI-PixelCanvas/main/requirements.txt
+git clone --depth 1 https://github.com/treeleaves30760/ComfyUI-PixelCanvas.git .\ComfyUI\custom_nodes\ComfyUI-PixelCanvas
 ```
 
 [requirements.txt](requirements.txt) pins the **PixelCanvas core** to a full Git revision, not a PyPI version. Only the node pack belongs in `custom_nodes`; the core belongs in the host's Python environment. Do not run a second node installer. If you already cloned this repository into `custom_nodes`, use the host Python with `-m pip install -r /path/to/ComfyUI-PixelCanvas/requirements.txt` and skip the clone above. Restart ComfyUI and search for **PixelCanvas**. If nodes are missing, check the startup log and run the host Python with `-c "import torch, pixelcanvas.stroke_flow, pixelcanvas.stroke_sculpt, pixelcanvas.photo_flow"` outside a PixelCanvas checkout.
@@ -56,13 +58,14 @@ To locate a line in your own drawing, give **PixelCanvasPick** one document, `x`
 
 1. Drop **[Trace and edit strokes.json](example_workflows/Trace%20and%20edit%20strokes.json)** into the editor. Replace `example.png` in **Load Image** with your own photo or drawing and queue the graph. It traces edges, colors the strokes teal, and previews them on warm paper.
 2. Connect `Trace.documents` to **Inspect Strokes** and `Inspect.summary` to **Preview as Text**. Choose an ID and note its anchor (in source pixels). In Edit choose `selection=ids`, enter the ID in `path_ids`, then set `operation=style` with a new `color` or `width_scale`. For a bend, use `operation=bend` and set `move_x` / `move_y` in **source pixels**; the endpoints stay fixed.
-3. Connect `Inspect.json` to **Preview as Text** and copy the document into **Import Strokes** in a fresh graph. Connect Import to Render. This is the same format as the [portable-strokes CLI](https://github.com/treeleaves30760/pixelcanvas/blob/8a5ed410d86a32cab3b02eafb1645888f962bea0/skills/pixelcanvas/portable-strokes.md): `pixelcanvas strokes render drawing.json --out proof.png` renders a single exported drawing.
+3. Connect `Inspect.json` to **Preview as Text** and copy the document into **Import Strokes** in a fresh graph. Connect Import to Render. This is the same format as the [portable-strokes CLI](https://github.com/treeleaves30760/pixelcanvas/blob/39bb87d346ab28d8d4a77e61b67ae66aaeb1bf82/skills/pixelcanvas/portable-strokes.md): `pixelcanvas strokes render drawing.json --out proof.png` renders a single exported drawing.
 
 ### Other workflows
 
-- **[Recolor a photo region](example_workflows/Recolor%20a%20photo%20region.json)**: pick a seed inside the object on the **0–1000** x/y axes, set the target color, and queue. The second preview is the selected region. Reduce `tolerance` if it spills into the background.
-- **[Re-ink the mug glaze](example_workflows/Re-ink%20the%20mug%20glaze.json)**: download the [upstream mug photograph](https://github.com/treeleaves30760/pixelcanvas/blob/8a5ed410d86a32cab3b02eafb1645888f962bea0/examples/stroke-flow/mug.jpg), then upload it with **Load Image**. `Recolor.mask` selects whole traced strokes for Edit. The graph changes the drawing, not the photo pixels. A segmentation mask of the same size also works.
+- **[Recolor a photo region](example_workflows/Recolor%20a%20photo%20region.json)**: upload [example_inputs/mug.png](example_inputs/mug.png) (or your own photo), pick a seed inside the object on the **0–1000** x/y axes, set the target color, and queue. The template turns the orange glaze violet (seed 440, 520; `#8546A8`; tolerance 48). The second preview is the selected region. Reduce `tolerance` if it spills into the background.
+- **[Re-ink the mug glaze](example_workflows/Re-ink%20the%20mug%20glaze.json)**: upload [example_inputs/mug.png](example_inputs/mug.png) with **Load Image**. PixelCanvas drew this mug itself with its own brush and shape tools ([script](example_inputs/make_mug.sh)); no photo or image model. `Recolor.mask` selects whole traced strokes for Edit. The graph changes the drawing, not the photo pixels. A segmentation mask of the same size also works.
 - **[trace_edit_api.json](api_prompts/trace_edit_api.json)** is a `POST /prompt` request body, **not** an editor workflow. Set `prompt["1"].inputs.image` to an image already in the host's input list. From the pack root, `curl --json @api_prompts/trace_edit_api.json http://127.0.0.1:8188/prompt` queues it. In `/history/<prompt_id>`, `outputs["5"].images` identifies the preview and `outputs["6"].text[0]` is the portable JSON.
+- **[recolor_region_api.json](api_prompts/recolor_region_api.json)** is the API body for the glaze recolor: put `mug.png` in the host's input directory and post it the same way. It saves the edit and its mask.
 
 ### Port conventions
 
@@ -75,4 +78,4 @@ The templates need no model, account or service. A local generator's decoded RGB
 
 ## Development
 
-With torch and the pinned core installed, run `python -m pip install pytest` and `python -m pytest -q --confcutdir=tests tests` from the repository root. Tests use generated tensors and the real CPU tracing/painting engine; no checkpoints, photo downloads or ComfyUI server needed. See [UPSTREAM.json](UPSTREAM.json) for provenance. Licensed under the [MIT License](LICENSE).
+With torch and the pinned core installed, run `python -m pip install pytest` and `python -m pytest -q --confcutdir=tests tests` from the repository root. Tests use generated tensors and the real CPU tracing/painting engine; no checkpoints, photo downloads or ComfyUI server needed. To test against a local core checkout instead of the pin, put it first on `PYTHONPATH`. Licensed under the [MIT License](LICENSE).
